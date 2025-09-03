@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cash Flow Matching Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f7f7f7;
+      margin: 20px;
+    }
+    h1 { color: #333; }
+    .container {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 20px;
+    }
+    .category {
+      width: 30%;
+      background: #fff;
+      padding: 15px;
+      border: 2px dashed #ccc;
+      border-radius: 10px;
+      min-height: 200px;
+    }
+    .category h2 {
+      margin-bottom: 10px;
+    }
+    .item {
+      background: #4CAF50;
+      color: white;
+      padding: 8px;
+      margin: 5px;
+      border-radius: 6px;
+      cursor: grab;
+    }
+    .item.dragging {
+      opacity: 0.5;
+    }
+    #result {
+      margin-top: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>Cash Flow Matching Game</h1>
+  <p>Drag each operation into the correct category: Operating, Investing, or Financing.</p>
+  
+  <div class="container">
+    <div class="category" data-category="Operating">
+      <h2>Operating</h2>
+    </div>
+    <div class="category" data-category="Investing">
+      <h2>Investing</h2>
+    </div>
+    <div class="category" data-category="Financing">
+      <h2>Financing</h2>
+    </div>
+  </div>
+
+  <h2>Operations</h2>
+  <div id="items"></div>
+
+  <button onclick="checkAnswers()">Check Answers</button>
+  <p id="result"></p>
+
+  <script>
+    const operations = [
+      { text: "Cash received from customers", category: "Operating" },
+      { text: "Payment to suppliers", category: "Operating" },
+      { text: "Interest paid", category: "Operating" },
+      { text: "Purchase of equipment", category: "Investing" },
+      { text: "Sale of property", category: "Investing" },
+      { text: "Purchase of investments", category: "Investing" },
+      { text: "Issuing shares", category: "Financing" },
+      { text: "Repayment of loan", category: "Financing" },
+      { text: "Dividends paid", category: "Financing" },
+      { text: "Borrowing from bank", category: "Financing" }
+    ];
+
+    const itemsContainer = document.getElementById("items");
+
+    operations.forEach((op, index) => {
+      const div = document.createElement("div");
+      div.textContent = op.text;
+      div.classList.add("item");
+      div.setAttribute("draggable", "true");
+      div.setAttribute("data-category", op.category);
+      div.setAttribute("id", "item-" + index);
+      itemsContainer.appendChild(div);
+    });
+
+    let draggedItem = null;
+
+    document.querySelectorAll(".item").forEach(item => {
+      item.addEventListener("dragstart", () => {
+        draggedItem = item;
+        setTimeout(() => item.classList.add("dragging"), 0);
+      });
+
+      item.addEventListener("dragend", () => {
+        draggedItem = null;
+        item.classList.remove("dragging");
+      });
+    });
+
+    document.querySelectorAll(".category").forEach(category => {
+      category.addEventListener("dragover", e => {
+        e.preventDefault();
+      });
+
+      category.addEventListener("drop", () => {
+        if (draggedItem) {
+          category.appendChild(draggedItem);
+        }
+      });
+    });
+
+    function checkAnswers() {
+      let correct = 0;
+      operations.forEach(op => {
+        const item = document.getElementById(
+          [...document.querySelectorAll(".item")].find(i => i.textContent === op.text).id
+        );
+        const parentCategory = item.parentElement.getAttribute("data-category");
+        if (parentCategory === op.category) {
+          correct++;
+        }
+      });
+      document.getElementById("result").textContent =
+        `You matched ${correct} out of ${operations.length} correctly!`;
+    }
+  </script>
+</body>
+</html>
